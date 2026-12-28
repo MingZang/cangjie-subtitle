@@ -1,0 +1,62 @@
+# 用户数据与本地状态
+.data/
+.cache/
+output/
+app/userdata/
+renderer-profile/
+*.log
+
+# 依赖与构建产物
+app/node_modules/
+app/dist/
+app/release/
+dist/
+build/
+
+# 大体积模型权重（仓库只保留清单/许可/下载脚本）
+models/*
+!models/README.md
+!models/manifest.json
+!models/status.json
+!models/LICENSES.txt
+!models/LICENSES.md
+
+# 运行时二进制与封装
+runtime/*
+!runtime/README.md
+runtime/python/
+runtime/venv/
+runtime/bin/
+runtime/cuda12/
+runtime/cuda13/
+*.exe
+*.dll
+*.pyd
+*.so
+*.dylib
+
+# 发布压缩包与临时文件
+发布包/
+*.zip
+*.rar
+*.7z
+*.tmp
+*.part
+
+# Python / 开发缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+jieba.cache
+.venv/
+venv/
+
+# 用户自定义字体
+用户字体/*
+!用户字体/.gitkeep
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

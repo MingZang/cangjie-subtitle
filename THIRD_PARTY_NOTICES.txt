@@ -1,0 +1,53 @@
+# 仓颉字幕 · 第三方软件、模型、字体与运行库许可声明（THIRD_PARTY_NOTICES）
+
+**版本/日期：2026-12-25**  
+本文件随仓颉字幕分发包提供，汇总第三方组件版权与许可。各组件适用其各自许可证，而不是仓颉字幕自身的 MITNC-1.1（项目自身许可见 `LICENSE` / `app/LICENSE`）。完整许可正文副本集中在 `licenses/`；如本文件与具体许可证原文有歧义，以许可证原文为准。
+
+## 1. 仓颉字幕自身
+- 代码与文档：MIT + No Capture License 1.1（MITNC-1.1，SPDX: LicenseRef-MITNC-1.1），Copyright (c) 2026 天上飘的小明；完整正文见 `LICENSE`、`app/LICENSE`。
+- 该许可为 source-available、非 OSI；第三方组件仍按各自许可分发。
+
+## 2. FFmpeg / FFprobe（GPLv3，含外部依赖）— 重要
+- 随包二进制：`rruntime/bin/ffmpeg.exe`、`rruntime/bin/ffprobe.exe`，版本 **FFmpeg 6.1.1-essentials_build-www.gyan.dev**（Windows x64，静态构建）。
+- 构建配置：`--enable-gpl --enable-version3`，并启用 libx264、libx265、libaom、libvpx、libmp3lame、libopus、libvorbis、libass、libfreetype、libwebp、libopenjpeg、libssh、libzmq、SDL2 等外部库（完整 `configuration:` 见 `licenses/FFmpeg/build-configuration.txt`）。
+- 许可：**GNU General Public License version 3 (GPLv3)**；GPLv3 完整正文见 `licenses/FFmpeg/COPYING.GPLv3.txt` / `licenses/SPDX/GPL-3.0.txt`；相关 LGPL 正文见 `licenses/FFmpeg/COPYING.LGPLv2.1.txt`、`COPYING.LGPLv3.txt`。FFmpeg 版权归 FFmpeg developers 及其贡献者；外部库版权归各自作者。
+- 修改说明：本软件未修改 FFmpeg / FFprobe 二进制，原样复制并通过命令行调用；详见 `licenses/FFmpeg/README.md`。
+- 对应源码 / 书面提供声明：见 `licenses/FFmpeg/SOURCE-OFFER.txt`（GPLv3 书面源码提供声明，有效期至 2029-12-25）、`licenses/FFmpeg/README.md`、`dependencies-and-sources.txt`、`build-configuration.txt`、`buildconf.txt`、`fetch-corresponding-source.ps1`。上游源码：https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz （https://github.com/FFmpeg/FFmpeg/tree/n6.1.1）；构建分发：https://www.gyan.dev/ffmpeg/builds/ 。
+- 注：严格 GPLv3 合规要求实际可提供对应源码与构建材料；发布者应按 `SOURCE-OFFER.txt` 履行，或在公开发布前替换为可完整提供对应材料的构建。
+
+## 3. 语音识别与翻译模型
+| 组件 | 版权/作者 | 许可 | 许可正文 |
+|---|---|---|---|
+| Whisper large-v3 / large-v3-turbo（含 faster-whisper CTranslate2 转换权重） | Copyright (c) 2022 OpenAI；转换：SYSTRAN faster-whisper / 社区镜像 | MIT | `licenses/models/Whisper-MIT.txt`、`licenses/models/faster-whisper-MIT.txt` |
+| Kotoba Whisper v2.0（kotoba-whisper-v2.0-faster） | Kotoba Technologies, Inc. 等 | MIT（官方 faster 仓库）/ Apache-2.0（基础 v2.0） | `licenses/models/Kotoba-whisper-MIT.txt`、`licenses/SPDX/Apache-2.0.txt` |
+| Hy-MT3 7B / 1.8B GGUF | Copyright (C) 2026 Tencent | Apache-2.0 | 模型目录 `LICENSE.txt`、`licenses/models/Hy-MT3-*-LICENSE.txt`、`licenses/SPDX/Apache-2.0.txt` |
+
+模型权重按上游许可分发；模型名称/商标归各自权利人；本软件未获模型提供方官方背书。
+
+## 4. 字体（SIL Open Font License 1.1）
+完整 OFL 1.1 正文与版权声明见 `licenses/fonts/` 及 `app/renderer/assets/fonts/licenses/`：
+- Noto Sans SC / Noto Serif SC — Noto CJK project（Google LLC / Adobe，Noto CJK / Source Han Sans contributors），OFL-1.1，完整正文 `licenses/fonts/Noto-OFL.txt`；
+- LXGW WenKai（霞鹜文楷）— Copyright 2021-2026 LXGW 等，OFL-1.1，`licenses/fonts/LXGWWenKai-OFL.txt`；
+- Ma Shan Zheng — OFL-1.1，`mashanzheng-OFL.txt`；
+- Smiley Sans — OFL-1.1，`SmileySans-LICENSE.txt`；
+- ZCOOL QingKe HuangYou、ZCOOL XiaoWei — OFL-1.1，对应 `zcool*-OFL.txt`。
+字体文件未修改；保留各自版权、许可文本与保留字体名条款。
+
+## 4.1 独立审校模型（可选依赖，本机 Ollama）
+- 审校模型为第三方去审查修改版 `R4C3R/qwen3-8b-heretic:q4_k_m`，许可继承基础 Qwen3-8B 的 Apache-2.0；详见 `licenses/models/Qwen3-8B-heretic-APACHE-2.0.txt`。
+| 组件 | 版权/作者 | 许可 | 说明/许可正文 |
+|---|---|---|---|
+| Qwen3-8B-heretic（本机 Ollama 模型 `R4C3R/qwen3-8b-heretic:q4_k_m`） | 基础模型 Copyright 2024-2025 Qwen Team / Alibaba Cloud；Heretic/abliteration 社区修改（saidutta69 / p-e-w / R4C3R） | Apache-2.0（继承基础模型；第三方修改版需核对模型卡） | 用于日语中文字幕独立审校；第三方去审查修改权重（Heretic 权重编辑 + GGUF Q4_K_M），非官方模型，无安全过滤；软件可直接通过内置 llama.cpp 加载随包 GGUF 权重（也可回退 Ollama）；权重位于 `models/translation/Qwen3-8B-heretic-GGUF/`，未安装时自动跳过。许可见 `licenses/models/Qwen3-8B-heretic-APACHE-2.0.txt`、`licenses/SPDX/Apache-2.0.txt`；来源 https://ollama.com/R4C3R/qwen3-8b-heretic |
+
+## 5. 运行库与框架
+- **Electron / Chromium**：MIT License 及 Chromium 第三方声明随包位于 `app/node_modules/electron/dist/LICENSE`、`LICENSES.chromium.html`（完整保留）。Electron 版权及其第三方组件归各自权利人。
+- **PyAV**（av 18.1.0）：BSD-3-Clause（见 `licenses/runtime/PyAV-BSD-3-Clause.txt`）；其 `av.libs/` 内置 FFmpeg 共享库（avcodec/avformat/avutil/swresample），相关 FFmpeg LGPL/GPL 声明与源码义务见 FFmpeg 部分。
+- **NVIDIA CUDA / cuDNN**：`runtime/cuda12/`、`runtime/cuda13/` 中 DLL 版权归 NVIDIA Corporation；再分发受 NVIDIA CUDA Toolkit EULA / cuDNN SLA 约束，见 `licenses/runtime/NVIDIA-NOTICE.txt`（含官方条款链接）。
+- **Python 包（runtime/venv）**：各包版本、许可元数据与随附许可副本索引见 `licenses/runtime/python/INDEX.txt`；各包版权归其作者所有。部分仅声明标准 MIT/BSD/Apache-2.0 的包，适用 `licenses/SPDX/` 中对应标准文本；随包未附独立许可文件的包以上游发行元数据为准。
+- **推理库**：faster-whisper（MIT，SYSTRAN，`licenses/models/faster-whisper-MIT.txt`）、CTranslate2（MIT，OpenNMT，`licenses/models/CTranslate2-MIT.txt`）、llama-cpp-python（MIT，Andrei Betlen，`licenses/models/llama-cpp-python-MIT.txt`）、ONNX Runtime（MIT，Microsoft）、NumPy（BSD-3-Clause）、Pillow（HPND）、SymPy（BSD-3-Clause）等；其余见 `licenses/runtime/python/INDEX.txt`。
+
+## 6. 索引与获取
+- 许可文件清单与说明：`licenses/README.txt`
+- Python 包索引：`licenses/runtime/python/INDEX.txt`
+- FFmpeg 源码声明：`licenses/FFmpeg/SOURCE-OFFER.txt`
+- 第三方软件/模型作者不因本软件对您承担任何保证或责任；详见各许可证免责声明。

@@ -1,0 +1,32 @@
+# GPLv3 书面源码提供声明（FFmpeg / FFprobe 6.1.1-essentials_build-www.gyan.dev）
+
+**提供方（分发者）**：仓颉字幕作者 / 天上飘的小明  
+**联系邮箱**：1540880673@qq.com  
+**生效日期**：2026-12-25  
+**有效期**：自生效日起至少三（3）年（至 2029-12-25）
+
+## 提供对象
+本声明适用于仓颉字幕软件包中随附的以下两个二进制文件：
+- 
+runtime/bin/ffmpeg.exe（SHA-256：04E1307997530F9CF2FE35CBA2CA7E8875CA91DA02F89D6C7243DF819C94AD00）
+- 
+runtime/bin/ffprobe.exe（SHA-256：3A7E2DC003DC2CD1472827E4C7C4F056AE1AE0AE7C5BBC580C99B49827351BA4）
+
+它们为 FFmpeg 6.1.1-essentials_build-www.gyan.dev（Windows x64 静态 GPLv3 构建），未经本软件作者修改；许可依据为 GNU General Public License version 3（见同目录 COPYING.GPLv3.txt）。
+
+## 书面提供内容
+依据 GPLv3 第 6 条，提供方在此向任何第三方书面承诺：在本声明有效期内，可就上述二进制提供其**对应源码（Corresponding Source）及构建/安装所需材料**，包括：
+1. FFmpeg 6.1.1 对应源码及适用于该构建的构建配置/构建脚本/修改说明（如上游构建方提供）；
+2. 构建输出中启用的外部库（x264、x265、libaom、libvpx 等）的对应源码获取途径或源码包；
+3. licenses/FFmpeg/build-configuration.txt、buildconf.txt 及修改说明等已随包附带的材料。
+
+请求方式：发送邮件至 **1540880673@qq.com**，主题注明“FFmpeg GPLv3 Corresponding Source Request”，并附上上述文件名及 SHA-256 以确认版本。我们将在合理时间内、通过可下载的网络地址或双方约定的其他方式提供；如通过实体介质提供，收取的费用不超过我们实际执行源码分发所需的合理成本（GPLv3 第 6 条允许的范围）。本声明不限制您依据 GPLv3 本身享有的任何权利。
+
+## 上游参考途径（公开获取）
+- FFmpeg 6.1.1 官方源码包：https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz
+- FFmpeg 6.1.1 源码标签：https://github.com/FFmpeg/FFmpeg/tree/n6.1.1
+- Gyan.dev Windows 构建说明：https://www.gyan.dev/ffmpeg/builds/
+- Gyan.dev 构建仓库/发布：https://github.com/GyanD/codexffmpeg
+
+## 重要说明
+本包附带的 PDF/文档不替代 GPLv3 所要求的对应源码本身；如果正式公开发布或商业分发，请在发布前确保您（分发者）实际持有并能按本声明提供完整对应源码、依赖源码与构建脚本，或改用能随包提供全部材料的构建（例如符合 LGPL 要求的构建）。本声明由仓颉字幕作者作为二进制分发者作出，适用于其分发的上述二进制。

@@ -1,0 +1,17 @@
+{
+  "name": "cangjie-subtitle",
+  "productName": "仓颉字幕",
+  "version": "0.40.0",
+  "description": "仓颉字幕 · 本地离线外语视频字幕桌面工具",
+  "main": "main.js",
+  "private": true,
+  "author": "Cangjie Subtitle",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "scripts": {
+    "start": "electron .",
+    "shot": "node scripts/shot.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

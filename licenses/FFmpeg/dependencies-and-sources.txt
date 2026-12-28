@@ -1,0 +1,18 @@
+# FFmpeg 构建启用的外部依赖与源码途径
+
+以同目录 build-configuration.txt / buildconf.txt 的 configuration: 为准。该构建启用了大量外部库，主要包括：
+
+| 库/组件 | 用途/许可（以各自上游为准） | 上游源码/说明 |
+|---|---|---|
+| FFmpeg / libav* | 核心视听处理；本构建整体 GPLv3 | https://ffmpeg.org/releases/ffmpeg-6.1.1.tar.xz |
+| x264 | H.264 编码；GPL | https://code.videolan.org/videolan/x264 |
+| x265 | HEVC 编码；GPL（以 x265 仓库为准） | https://bitbucket.org/multicoreware/x265_git |
+| libaom | AV1；BSD 2-Clause | https://aomedia.googlesource.com/aom/ |
+| libvpx | VP8/VP9；BSD | https://chromium.googlesource.com/webm/libvpx |
+| libmp3lame | MP3 编码；LGPL | https://lame.sourceforge.io/ |
+| libopus / libvorbis / libtheora | 音频/视频编码；BSD 类 | https://opus-codec.org/ , https://xiph.org/ |
+| libass / freetype / fribidi / harfbuzz | 字幕与文字渲染；ISC/MIT/类似 | https://github.com/libass/libass 等 |
+| libwebp / libopenjpeg / libvpx / libaom / libxvid / libx265 | 多种编解码；各自许可 | 见各自上游项目 |
+| gnutls / libxml2 / zlib / bzip2 / lzma / libssh / libzmq / SDL2 等 | 其他依赖；各自许可 | 见各上游项目 |
+
+> 本表为构建配置的摘要，不替代完整清单；完整启用库名见 build-configuration.txt。外部库的精确版本、源码与补丁须由分发者向 Gyan.dev/各上游确认并随 GPLv3 对应源码提供。

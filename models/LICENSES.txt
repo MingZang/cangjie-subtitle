@@ -1,0 +1,17 @@
+# 本地模型来源与许可
+
+所有模型文件从 ModelScope 国内 CDN 下载到 `models/`，逐文件 SHA256 记录在 `manifest.json`。
+
+| 目录 | 上游模型 | 本包来源 | 许可 | 版权/许可正文 |
+|---|---|---|---|---|
+| `asr/kotoba-whisper-v2.0-faster` | `kotoba-tech/kotoba-whisper-v2.0-faster` / `kotoba-tech/kotoba-whisper-v2.0` | `philpw99/kotoba-whisper-v2.0-faster`（社区镜像） | MIT（官方 faster 仓库） / Apache-2.0（基础模型 v2.0） | `licenses/models/Kotoba-whisper-MIT.txt`、`licenses/SPDX/Apache-2.0.txt`；版权 Kotoba Technologies, Inc. |
+| `asr/faster-whisper-large-v3-turbo` | `openai/whisper-large-v3-turbo` | `pengzhendong/faster-whisper-large-v3-turbo` | MIT | `licenses/models/Whisper-MIT.txt`；Copyright (c) 2022 OpenAI |
+| `asr/faster-whisper-large-v3` | `openai/whisper-large-v3` | `pengzhendong/faster-whisper-large-v3` | MIT | `licenses/models/Whisper-MIT.txt`；Copyright (c) 2022 OpenAI |
+| `translation/Hy-MT3-7B-GGUF` | `Tencent-Hunyuan/Hy-MT3-7B-GGUF` | 同左 | Apache-2.0 | 模型目录 `LICENSE.txt` 与 `licenses/models/Hy-MT3-7B-LICENSE.txt`；Copyright (C) 2026 Tencent |
+| `translation/Hy-MT3-1.8B-GGUF` | `Tencent-Hunyuan/Hy-MT3-1.8B-GGUF` | 同左 | Apache-2.0 | 模型目录 `LICENSE.txt` 与 `licenses/models/Hy-MT3-1.8B-LICENSE.txt`；Copyright (C) 2026 Tencent |
+
+说明：
+- 模型文件为上游权重的原样/格式转换副本，本软件未对权重进行再训练或修改；CTranslate2 / GGUF 转换格式说明见各模型目录 README。
+- 完整第三方总声明见根目录 `THIRD_PARTY_NOTICES.txt`。
+
+| `translation/Qwen3-8B-heretic-GGUF` | Qwen3-8B-Heretic 社区去审查修改版（R4C3R/saidutta69/p-e-w） | 本地 Ollama blob 导出，随软件分发 | Apache-2.0（继承基础 Qwen3-8B；第三方修改需核对） | 模型目录 LICENSE.txt、`licenses/models/Qwen3-8B-heretic-APACHE-2.0.txt`；Copyright 2024-2025 Qwen Team / Alibaba Cloud；去审查 Heretic 修改，非官方模型 |

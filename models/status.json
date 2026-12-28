@@ -1,0 +1,317 @@
+{
+  "state": "done",
+  "startedAt": "2026-12-24T10:38:37.443863+00:00",
+  "updatedAt": "2026-12-26T08:04:31.933094+00:00",
+  "totalBytes": 27036467062,
+  "doneBytes": 27036467062,
+  "files": {
+    "asr-kotoba/model.bin": {
+      "done": 1512927867,
+      "size": 1512927867,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "model.bin",
+      "sha256": "60d2bc2e33de9d43f2745be09caefe1161acab670f6796d4a750d8d848382b36"
+    },
+    "asr-turbo/model.bin": {
+      "done": 1617884929,
+      "size": 1617884929,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "model.bin",
+      "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+    },
+    "asr-large-v3/model.bin": {
+      "done": 3087284237,
+      "size": 3087284237,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "model.bin",
+      "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+    },
+    "mt-7b/Hy-MT3-7B-Q4_K_M.gguf": {
+      "done": 5145531232,
+      "size": 5145531232,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "Hy-MT3-7B-Q4_K_M.gguf",
+      "sha256": "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9"
+    },
+    "mt-7b/Hy-MT3-7B-Q8_0.gguf": {
+      "done": 8725748608,
+      "size": 8725748608,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "Hy-MT3-7B-Q8_0.gguf",
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "mt-1.8b/Hy-MT3-1.8B-Q8_0.gguf": {
+      "done": 1908528448,
+      "size": 1908528448,
+      "state": "done",
+      "model": "mt-1.8b",
+      "name": "Hy-MT3-1.8B-Q8_0.gguf",
+      "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8"
+    },
+    "asr-kotoba/config.json": {
+      "done": 2394,
+      "size": 2394,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "config.json",
+      "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+    },
+    "asr-kotoba/preprocessor_config.json": {
+      "done": 340,
+      "size": 340,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "preprocessor_config.json",
+      "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+    },
+    "asr-kotoba/tokenizer.json": {
+      "done": 2481381,
+      "size": 2481381,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "tokenizer.json",
+      "sha256": "f70c9740a90657b489cf05b0fa0605c1d497db542f11a70a8cc80a025c94c7d8"
+    },
+    "asr-kotoba/vocabulary.json": {
+      "done": 1068114,
+      "size": 1068114,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "vocabulary.json",
+      "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+    },
+    "asr-kotoba/configuration.json": {
+      "done": 54,
+      "size": 54,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "configuration.json",
+      "sha256": "b33b490a30d8949cbe5e5ad11553bd668c2afc6262c39c713983df39cc563f8b"
+    },
+    "asr-kotoba/README.md": {
+      "done": 3254,
+      "size": 3254,
+      "state": "done",
+      "model": "asr-kotoba",
+      "name": "README.md",
+      "sha256": "af659fd008106dba0891d0733eeadc754ac7b0245da500cf56bfc87c7ac3c57e"
+    },
+    "asr-turbo/config.json": {
+      "done": 3300,
+      "size": 3300,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "config.json",
+      "sha256": "a0feddc18de0c285ed147e5483c8d1bc911bd45e23104ae0726d79594e7a6b1d"
+    },
+    "asr-turbo/preprocessor_config.json": {
+      "done": 340,
+      "size": 340,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "preprocessor_config.json",
+      "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+    },
+    "asr-turbo/tokenizer.json": {
+      "done": 2480645,
+      "size": 2480645,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "tokenizer.json",
+      "sha256": "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb"
+    },
+    "asr-turbo/vocabulary.json": {
+      "done": 1068114,
+      "size": 1068114,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "vocabulary.json",
+      "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+    },
+    "asr-turbo/README.md": {
+      "done": 2118,
+      "size": 2118,
+      "state": "done",
+      "model": "asr-turbo",
+      "name": "README.md",
+      "sha256": "5d11569097395622e37deb136f3177d1d07753177d828ee300068711bbce3ba2"
+    },
+    "asr-large-v3/config.json": {
+      "done": 2394,
+      "size": 2394,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "config.json",
+      "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+    },
+    "asr-large-v3/preprocessor_config.json": {
+      "done": 340,
+      "size": 340,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "preprocessor_config.json",
+      "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+    },
+    "asr-large-v3/tokenizer.json": {
+      "done": 2480617,
+      "size": 2480617,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "tokenizer.json",
+      "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+    },
+    "asr-large-v3/vocabulary.json": {
+      "done": 1068114,
+      "size": 1068114,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "vocabulary.json",
+      "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+    },
+    "asr-large-v3/README.md": {
+      "done": 2052,
+      "size": 2052,
+      "state": "done",
+      "model": "asr-large-v3",
+      "name": "README.md",
+      "sha256": "39e96252229f5a3d0141dc81afb65a36fd205461ac21e5b70f2cd1248ef0082c"
+    },
+    "mt-7b/LICENSE.txt": {
+      "done": 9673,
+      "size": 9673,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "LICENSE.txt",
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "mt-7b/README.md": {
+      "done": 20993,
+      "size": 20993,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "README.md",
+      "sha256": "7040e3bcd1b1b4ff8f91013a23a25c46e0b11f0657d8b230a74203ab616f3ffb"
+    },
+    "mt-7b/README_CN.md": {
+      "done": 19853,
+      "size": 19853,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "README_CN.md",
+      "sha256": "74f3ddfd731d55eddf1961e5823776a8818564b533c29946c4e5c449e62b0e5a"
+    },
+    "mt-7b/configuration.json": {
+      "done": 22,
+      "size": 22,
+      "state": "done",
+      "model": "mt-7b",
+      "name": "configuration.json",
+      "sha256": "6c584e5d96bb2bd66f1c221deb1f818da728b072d1062d5f54d6441eeb7c4fae"
+    },
+    "mt-1.8b/LICENSE.txt": {
+      "done": 9673,
+      "size": 9673,
+      "state": "done",
+      "model": "mt-1.8b",
+      "name": "LICENSE.txt",
+      "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+    },
+    "mt-1.8b/README_CN.md": {
+      "done": 19861,
+      "size": 19861,
+      "state": "done",
+      "model": "mt-1.8b",
+      "name": "README_CN.md",
+      "sha256": "1af52cd26b9118a792494494a26e62080a700e7720cac4b0706a29c3e41e85a3"
+    },
+    "mt-1.8b/README.md": {
+      "done": 21001,
+      "size": 21001,
+      "state": "done",
+      "model": "mt-1.8b",
+      "name": "README.md",
+      "sha256": "a61eb3cdae6b02197dc000f3665b1a4dded2b8d9c4817aec13e2356fe2ed8d30"
+    },
+    "mt-1.8b/configuration.json": {
+      "done": 22,
+      "size": 22,
+      "state": "done",
+      "model": "mt-1.8b",
+      "name": "configuration.json",
+      "sha256": "6c584e5d96bb2bd66f1c221deb1f818da728b072d1062d5f54d6441eeb7c4fae"
+    },
+    "review-qwen3-8b/Qwen3-8B-heretic-Q4_K_M.gguf": {
+      "done": 5027784288,
+      "size": 5027784288,
+      "state": "done",
+      "model": "review-qwen3-8b",
+      "name": "Qwen3-8B-heretic-Q4_K_M.gguf",
+      "sha256": "a0bed9f371e54f81abcd5bfd1b39305faf507ef502c60bf221940b7c233c05c3"
+    },
+    "review-qwen3-8b/LICENSE.txt": {
+      "done": 12784,
+      "size": 12784,
+      "state": "done",
+      "model": "review-qwen3-8b",
+      "name": "LICENSE.txt",
+      "sha256": "293d0cfaa027ee68e15c79b28bda1c824569697c970ad1cd01858bc7695e74fa"
+    }
+  },
+  "models": {
+    "asr-kotoba": {
+      "label": "Kotoba Whisper v2.0",
+      "state": "done",
+      "repo": "philpw99/kotoba-whisper-v2.0-faster",
+      "license": "MIT（上游 kotoba-tech/kotoba-whisper-v2.0-faster）",
+      "dir": "asr/kotoba-whisper-v2.0-faster",
+      "role": "日语识别 · 稳定候选（CTranslate2 / faster-whisper 格式）"
+    },
+    "asr-turbo": {
+      "label": "Whisper Large v3 Turbo",
+      "state": "done",
+      "repo": "pengzhendong/faster-whisper-large-v3-turbo",
+      "license": "MIT（上游 openai/whisper-large-v3-turbo，CTranslate2 转换）",
+      "dir": "asr/faster-whisper-large-v3-turbo",
+      "role": "多语种语音识别 · 速度候选（通用模型，支持日语等）"
+    },
+    "asr-large-v3": {
+      "label": "Whisper Large v3",
+      "state": "done",
+      "repo": "pengzhendong/faster-whisper-large-v3",
+      "license": "MIT（上游 openai/whisper-large-v3，CTranslate2 转换）",
+      "dir": "asr/faster-whisper-large-v3",
+      "role": "多语种语音识别 · 质量候选（通用模型，支持日语等）"
+    },
+    "mt-7b": {
+      "label": "混元 Hy-MT3-7B（Q4_K_M / Q8_0）",
+      "state": "done",
+      "repo": "Tencent-Hunyuan/Hy-MT3-7B-GGUF",
+      "license": "Apache-2.0",
+      "dir": "translation/Hy-MT3-7B-GGUF",
+      "role": "多语种机器翻译 · 默认（Q4_K_M）与质量档（Q8_0），llama.cpp GGUF"
+    },
+    "mt-1.8b": {
+      "label": "混元 Hy-MT3-1.8B（Q8_0）",
+      "state": "done",
+      "repo": "Tencent-Hunyuan/Hy-MT3-1.8B-GGUF",
+      "license": "Apache-2.0",
+      "dir": "translation/Hy-MT3-1.8B-GGUF",
+      "role": "多语种机器翻译 · 快速档"
+    },
+    "review-qwen3-8b": {
+      "label": "Qwen3-8B-Heretic 审校模型（Q4_K_M）",
+      "state": "done",
+      "repo": "R4C3R/qwen3-8b-heretic:q4_k_m",
+      "license": "Apache-2.0",
+      "dir": "translation/Qwen3-8B-heretic-GGUF",
+      "role": "独立审校 · 二次校对语义与通顺度（llama.cpp GGUF，约 4.7GB）"
+    }
+  },
+  "finishedAt": "2026-12-24T10:38:44.029598+00:00",
+  "errors": []
+}

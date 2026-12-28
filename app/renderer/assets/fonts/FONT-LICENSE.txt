@@ -1,0 +1,13 @@
+字体许可说明（完整许可正文位于 app/renderer/assets/fonts/licenses/ 与 licenses/fonts/）
+
+- Noto Sans SC / Noto Serif SC（界面别名 Cangjie Sans / Cangjie Serif）
+  Noto CJK project — https://github.com/notofonts/noto-cjk
+  Copyright 2014-2026 Google LLC and Adobe (Noto CJK / Source Han Sans project contributors).
+  许可：SIL Open Font License 1.1（完整正文见 licenses/Noto-OFL.txt）
+- LXGW WenKai（霞鹜文楷）：SIL OFL 1.1，完整正文与版权声明见 licenses/LXGWWenKai-OFL.txt
+- Ma Shan Zheng（马善政楷书）：SIL OFL 1.1，见 licenses/mashanzheng-OFL.txt
+- Smiley Sans（得意黑）：SIL OFL 1.1，见 licenses/SmileySans-LICENSE.txt
+- ZCOOL QingKe HuangYou（站酷庆科黄油体）：SIL OFL 1.1，见 licenses/zcoolqingkehuangyou-OFL.txt
+- ZCOOL XiaoWei（站酷小薇）：SIL OFL 1.1，见 licenses/zcoolxiaowei-OFL.txt
+
+内置字体文件未修改；(c) 各字体作者，保留所有权利。OFL 允许在遵守许可（含保留版权声明与许可文本）的前提下使用、研究、修改与再分发。

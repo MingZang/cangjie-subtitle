@@ -1,0 +1,10 @@
+# NVIDIA CUDA / cuDNN 运行库声明
+
+本软件 
+untime/cuda12/ 与 
+untime/cuda13/ 目录包含 NVIDIA CUDA Toolkit 与 cuDNN 运行时 DLL（如 cublas、cudart、cudnn、nvrtc 等），用于本机 GPU 推理加速。
+
+- CUDA Toolkit 版权归 NVIDIA Corporation 所有；许可与再分发条件见 NVIDIA CUDA Toolkit EULA：https://docs.nvidia.com/cuda/eula/index.html
+- cuDNN 版权归 NVIDIA Corporation 所有；软件许可协议见：https://docs.nvidia.com/deeplearning/cudnn/sla/index.html
+- NVIDIA 仅允许按 CUDA/cuDNN 许可及其 “Redistributable Software” 清单再分发特定运行时文件；不得将 NVIDIA DLL 用于反向工程、拆分、修改或单独商业化分发。
+- 本软件仅将 NVIDIA 运行库用于本机推理依赖，未修改其文件；具体可再分发文件清单及版本以 NVIDIA 官方文档为准。发布前请确认所分发 DLL 版本在 NVIDIA 当前许可允许的再分发范围内，并随包保留本声明与 NVIDIA 要求的版权/许可文本。

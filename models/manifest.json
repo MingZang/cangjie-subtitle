@@ -1,0 +1,232 @@
+{
+  "generatedAt": "2026-12-26T08:04:31.933094+00:00",
+  "source": "ModelScope + Ollama/HuggingFace（审校模型）",
+  "models": [
+    {
+      "key": "asr-kotoba",
+      "group": "asr",
+      "label": "Kotoba Whisper v2.0",
+      "repo": "philpw99/kotoba-whisper-v2.0-faster",
+      "dir": "asr/kotoba-whisper-v2.0-faster",
+      "license": "MIT（上游 kotoba-tech/kotoba-whisper-v2.0-faster）",
+      "role": "日语识别 · 稳定候选（CTranslate2 / faster-whisper 格式）",
+      "files": [
+        {
+          "name": "model.bin",
+          "size": 1512927867,
+          "sha256": "60d2bc2e33de9d43f2745be09caefe1161acab670f6796d4a750d8d848382b36"
+        },
+        {
+          "name": "config.json",
+          "size": 2394,
+          "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "size": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2481381,
+          "sha256": "f70c9740a90657b489cf05b0fa0605c1d497db542f11a70a8cc80a025c94c7d8"
+        },
+        {
+          "name": "vocabulary.json",
+          "size": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        },
+        {
+          "name": "configuration.json",
+          "size": 54,
+          "sha256": "b33b490a30d8949cbe5e5ad11553bd668c2afc6262c39c713983df39cc563f8b"
+        },
+        {
+          "name": "README.md",
+          "size": 3254,
+          "sha256": "af659fd008106dba0891d0733eeadc754ac7b0245da500cf56bfc87c7ac3c57e"
+        }
+      ]
+    },
+    {
+      "key": "asr-turbo",
+      "group": "asr",
+      "label": "Whisper Large v3 Turbo",
+      "repo": "pengzhendong/faster-whisper-large-v3-turbo",
+      "dir": "asr/faster-whisper-large-v3-turbo",
+      "license": "MIT（上游 openai/whisper-large-v3-turbo，CTranslate2 转换）",
+      "role": "多语种语音识别 · 速度候选（通用模型，支持日语等）",
+      "files": [
+        {
+          "name": "model.bin",
+          "size": 1617884929,
+          "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+        },
+        {
+          "name": "config.json",
+          "size": 3300,
+          "sha256": "a0feddc18de0c285ed147e5483c8d1bc911bd45e23104ae0726d79594e7a6b1d"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "size": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480645,
+          "sha256": "b3c8202bbf06d8ee4232c5984baa563784ac4737e2e7fdc42fa180200d3cfcdb"
+        },
+        {
+          "name": "vocabulary.json",
+          "size": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        },
+        {
+          "name": "README.md",
+          "size": 2118,
+          "sha256": "5d11569097395622e37deb136f3177d1d07753177d828ee300068711bbce3ba2"
+        }
+      ]
+    },
+    {
+      "key": "asr-large-v3",
+      "group": "asr",
+      "label": "Whisper Large v3",
+      "repo": "pengzhendong/faster-whisper-large-v3",
+      "dir": "asr/faster-whisper-large-v3",
+      "license": "MIT（上游 openai/whisper-large-v3，CTranslate2 转换）",
+      "role": "多语种语音识别 · 质量候选（通用模型，支持日语等）",
+      "files": [
+        {
+          "name": "model.bin",
+          "size": 3087284237,
+          "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+        },
+        {
+          "name": "config.json",
+          "size": 2394,
+          "sha256": "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9"
+        },
+        {
+          "name": "preprocessor_config.json",
+          "size": 340,
+          "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+        },
+        {
+          "name": "tokenizer.json",
+          "size": 2480617,
+          "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca"
+        },
+        {
+          "name": "vocabulary.json",
+          "size": 1068114,
+          "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+        },
+        {
+          "name": "README.md",
+          "size": 2052,
+          "sha256": "39e96252229f5a3d0141dc81afb65a36fd205461ac21e5b70f2cd1248ef0082c"
+        }
+      ]
+    },
+    {
+      "key": "mt-7b",
+      "group": "translation",
+      "label": "混元 Hy-MT3-7B（Q4_K_M / Q8_0）",
+      "repo": "Tencent-Hunyuan/Hy-MT3-7B-GGUF",
+      "dir": "translation/Hy-MT3-7B-GGUF",
+      "license": "Apache-2.0",
+      "role": "多语种机器翻译 · 默认（Q4_K_M）与质量档（Q8_0），llama.cpp GGUF",
+      "files": [
+        {
+          "name": "Hy-MT3-7B-Q4_K_M.gguf",
+          "size": 5145531232,
+          "sha256": "e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9"
+        },
+        {
+          "name": "Hy-MT3-7B-Q8_0.gguf",
+          "size": 8725748608,
+          "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+        },
+        {
+          "name": "LICENSE.txt",
+          "size": 9673,
+          "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+        },
+        {
+          "name": "README_CN.md",
+          "size": 19853,
+          "sha256": "74f3ddfd731d55eddf1961e5823776a8818564b533c29946c4e5c449e62b0e5a"
+        },
+        {
+          "name": "README.md",
+          "size": 20993,
+          "sha256": "7040e3bcd1b1b4ff8f91013a23a25c46e0b11f0657d8b230a74203ab616f3ffb"
+        },
+        {
+          "name": "configuration.json",
+          "size": 22,
+          "sha256": "6c584e5d96bb2bd66f1c221deb1f818da728b072d1062d5f54d6441eeb7c4fae"
+        }
+      ]
+    },
+    {
+      "key": "mt-1.8b",
+      "group": "translation",
+      "label": "混元 Hy-MT3-1.8B（Q8_0）",
+      "repo": "Tencent-Hunyuan/Hy-MT3-1.8B-GGUF",
+      "dir": "translation/Hy-MT3-1.8B-GGUF",
+      "license": "Apache-2.0",
+      "role": "多语种机器翻译 · 快速档",
+      "files": [
+        {
+          "name": "Hy-MT3-1.8B-Q8_0.gguf",
+          "size": 1908528448,
+          "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8"
+        },
+        {
+          "name": "LICENSE.txt",
+          "size": 9673,
+          "sha256": "974b62424d5627567283a4808181293e3ea53894cea7e75341d8e9f5f1b874cc"
+        },
+        {
+          "name": "README_CN.md",
+          "size": 19861,
+          "sha256": "1af52cd26b9118a792494494a26e62080a700e7720cac4b0706a29c3e41e85a3"
+        },
+        {
+          "name": "README.md",
+          "size": 21001,
+          "sha256": "a61eb3cdae6b02197dc000f3665b1a4dded2b8d9c4817aec13e2356fe2ed8d30"
+        },
+        {
+          "name": "configuration.json",
+          "size": 22,
+          "sha256": "6c584e5d96bb2bd66f1c221deb1f818da728b072d1062d5f54d6441eeb7c4fae"
+        }
+      ]
+    },
+    {
+      "key": "review-qwen3-8b",
+      "group": "review",
+      "label": "Qwen3-8B-Heretic 审校模型（Q4_K_M）",
+      "repo": "R4C3R/qwen3-8b-heretic:q4_k_m",
+      "dir": "translation/Qwen3-8B-heretic-GGUF",
+      "license": "Apache-2.0",
+      "role": "独立审校 · 二次校对语义与通顺度（llama.cpp GGUF，约 4.7GB）",
+      "files": [
+        {
+          "name": "Qwen3-8B-heretic-Q4_K_M.gguf",
+          "size": 5027784288,
+          "sha256": "a0bed9f371e54f81abcd5bfd1b39305faf507ef502c60bf221940b7c233c05c3"
+        },
+        {
+          "name": "LICENSE.txt",
+          "size": 12784,
+          "sha256": "293d0cfaa027ee68e15c79b28bda1c824569697c970ad1cd01858bc7695e74fa"
+        }
+      ]
+    }
+  ]
+}

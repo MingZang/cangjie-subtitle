@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "CJ Serif"; src: url("../renderer/assets/fonts/NotoSerifSC-VF.ttf") format("truetype"); font-weight: 200 900; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #eef3ef; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  let W = 2560, H = 1440;
+  const c = document.getElementById("c");
+  let ctx = c.getContext("2d");
+
+  // ---------- utilities ----------
+  function lg(x0, y0, x1, y1, stops) {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(([p, col]) => g.addColorStop(p, col));
+    return g;
+  }
+  function fillRect(x, y, w, h, style) { ctx.fillStyle = style; ctx.fillRect(x, y, w, h); }
+  function radial(x, y, r, stops) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    stops.forEach(([p, col]) => g.addColorStop(p, col));
+    return g;
+  }
+  function glow(x, y, r, inner, outer) {
+    ctx.fillStyle = radial(x, y, r, [[0, inner], [0.55, outer.replace("ALPHA", "0.22")], [1, outer.replace("ALPHA", "0")]]);
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function makeNoise1D(seed) {
+    const rnd = mulberry(seed);
+    const n = new Array(512).fill(0).map(() => rnd());
+    return (x) => {
+      const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);
+      return n[i & 511] * (1 - u) + n[(i + 1) & 511] * u;
+    };
+  }
+  function fbm(noise, x, oct = 5) {
+    let a = 0.5, f = 1, s = 0, norm = 0;
+    for (let i = 0; i < oct; i++) { s += a * noise(x * f); norm += a; a *= 0.5; f *= 2.03; }
+    return s / norm;
+  }
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /** 层叠山脊：baseY 为基线，amp 为振幅，envelope 控制起伏分布 */
+  function ridge({ baseY, amp, freq, seed, top, bottom, alpha = 1, oct = 5, bottomY = H + 40, shift = 0, stroke = null, strokeWidth = 0 }) {
+    const noise = makeNoise1D(seed);
+    ctx.save();
+    ctx.beginPath();
+    const step = 8;
+    const pts = [];
+    for (let x = -40; x <= W + 40; x += step) {
+      const n = fbm(noise, x * freq + 13.7, oct);
+      const env = 0.65 + 0.35 * Math.sin((x / W) * Math.PI); // 中间略高
+      const y = baseY + shift - amp * (Math.pow(n, 1.35) * 2.1 - 0.45) * env;
+      pts.push([x, y]);
+    }
+    ctx.moveTo(-40, bottomY);
+    ctx.lineTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i]; const [nx, ny] = pts[i + 1];
+      ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    ctx.lineTo(W + 40, pts[pts.length - 1][1]);
+    ctx.lineTo(W + 40, bottomY);
+    ctx.closePath();
+    const minY = Math.min(...pts.map(p => p[1]));
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = lg(0, minY, 0, bottomY, [[0, top], [1, bottom]]);
+    ctx.fill();
+    ctx.restore();
+    return pts;
+  }
+  function mist(y, height, alpha = 0.35, color = "255,255,255") {
+    ctx.save();
+    const g = ctx.createLinearGradient(0, y - height / 2, 0, y + height / 2);
+    g.addColorStop(0, `rgba(${color},0)`);
+    g.addColorStop(0.5, `rgba(${color},${alpha})`);
+    g.addColorStop(1, `rgba(${color},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y - height / 2, W, height);
+    ctx.restore();
+  }
+  function softBlob(x, y, rx, ry, color, alpha = 0.4, blur = 60) {
+    ctx.save();
+    ctx.filter = `blur(${blur}px)`;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function sun(x, y, r, core = "#fffdf4", rim = "#f7e7cc", halo = "rgba(250,232,200,0.55)") {
+    ctx.save();
+    ctx.fillStyle = radial(x, y, r * 5.2, [[0, halo], [0.35, "rgba(250,233,203,0.18)"], [1, "rgba(250,233,203,0)"]]);
+    ctx.fillRect(x - r * 5.2, y - r * 5.2, r * 10.4, r * 10.4);
+    ctx.fillStyle = radial(x - r * 0.25, y - r * 0.25, r * 1.3, [[0, core], [0.76, core], [1, rim]]);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function grain(alpha = 0.055, seed = 7) {
+    const size = 256;
+    const tile = document.createElement("canvas"); tile.width = tile.height = size;
+    const tctx = tile.getContext("2d");
+    const img = tctx.createImageData(size, size);
+    const rnd = mulberry(seed);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 120 + Math.floor(rnd() * 135);
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    tctx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "overlay";
+    ctx.fillStyle = ctx.createPattern(tile, "repeat");
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  function paperWash(alpha = 0.1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = lg(0, 0, W, H, [[0, "#ffffff"], [0.45, "#fffdf8"], [1, "#ffffff"]]);
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  function birds(list, color = "rgba(80,100,94,0.42)", lw = 2.2) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round";
+    for (const [x, y, s, rot] of list) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.scale(s, s);
+      ctx.beginPath(); ctx.moveTo(-15, 1); ctx.quadraticCurveTo(-7, -8, 0, 0); ctx.quadraticCurveTo(7, -8, 15, 1); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function leaf(x, y, len, width, angle, color, alpha = 0.7) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(angle);
+    ctx.globalAlpha = alpha; ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.32, -width, len * 0.72, -width * 0.62, len, 0);
+    ctx.bezierCurveTo(len * 0.72, width * 0.42, len * 0.3, width * 0.72, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- wallpapers ----------
+  const painters = {
+    qinglan() {
+      fillRect(0, 0, W, H, lg(0, 0, 0, H, [[0, "#f7faf7"], [0.42, "#eaf3ee"], [1, "#d6e9e0"]]));
+      fillRect(0, 0, W, H, radial(W * 0.75, H * 0.2, W * 0.55, [[0, "rgba(255,247,229,0.7)"], [0.5, "rgba(255,246,228,0.2)"], [1, "rgba(255,246,228,0)"]]));
+      sun(W * 0.745, H * 0.255, W * 0.047, "#fffaf0", "#f6e7c9");
+      softBlob(W * 0.22, H * 0.24, W * 0.22, H * 0.035, "#ffffff", 0.5, 50);
+      softBlob(W * 0.55, H * 0.16, W * 0.2, H * 0.028, "#ffffff", 0.38, 44);
+      birds([[W * 0.40, H * 0.24, 0.9, -0.05], [W * 0.435, H * 0.205, 0.62, 0.05], [W * 0.462, H * 0.255, 0.5, 0.1], [W * 0.35, H * 0.29, 0.46, 0]], "rgba(88,118,108,0.38)");
+      ridge({ baseY: H * 0.615, amp: H * 0.19, freq: 0.00095, seed: 11, top: "#cfe0d9", bottom: "#bcd6cc", alpha: 0.9 });
+      mist(H * 0.60, H * 0.15, 0.35);
+      ridge({ baseY: H * 0.745, amp: H * 0.22, freq: 0.00125, seed: 23, top: "#a6c6b8", bottom: "#8db5a5", alpha: 0.96 });
+      mist(H * 0.735, H * 0.13, 0.32);
+      ridge({ baseY: H * 0.89, amp: H * 0.17, freq: 0.00165, seed: 35, top: "#7aa290", bottom: "#5e8b79", alpha: 1 });
+      ridge({ baseY: H * 1.02, amp: H * 0.11, freq: 0.0019, seed: 47, top: "#5e8978", bottom: "#4d7466", alpha: 0.95 });
+      mist(H * 0.9, H * 0.14, 0.14);
+      grain(0.06, 3);
+      paperWash(0.05);
+    },
+    yanxia() {
+      fillRect(0, 0, W, H, lg(0, 0, 0, H, [[0, "#fdf8f3"], [0.4, "#fbece7"], [0.7, "#f7e1e2"], [1, "#f0d6dc"]]));
+      fillRect(0, 0, W, H, radial(W * 0.27, H * 0.33, W * 0.6, [[0, "rgba(255,236,208,0.65)"], [0.5, "rgba(255,226,204,0.2)"], [1, "rgba(255,226,204,0)"]]));
+      sun(W * 0.275, H * 0.345, W * 0.049, "#fff9ec", "#f8ddc1", "rgba(250,218,190,0.55)");
+      softBlob(W * 0.62, H * 0.22, W * 0.28, H * 0.045, "#ffffff", 0.5, 50);
+      softBlob(W * 0.82, H * 0.32, W * 0.25, H * 0.035, "#f8d9d2", 0.5, 46);
+      softBlob(W * 0.45, H * 0.44, W * 0.3, H * 0.04, "#ffffff", 0.42, 55);
+      softBlob(W * 0.12, H * 0.5, W * 0.18, H * 0.03, "#fbe3d8", 0.5, 40);
+      birds([[W * 0.58, H * 0.26, 0.72, -0.05], [W * 0.615, H * 0.235, 0.48, 0.04], [W * 0.64, H * 0.275, 0.4, 0.06]], "rgba(150,105,112,0.32)");
+      ridge({ baseY: H * 0.67, amp: H * 0.15, freq: 0.001, seed: 83, top: "#edd0cf", bottom: "#e0bcc1", alpha: 0.9 });
+      mist(H * 0.66, H * 0.14, 0.38);
+      ridge({ baseY: H * 0.8, amp: H * 0.19, freq: 0.0012, seed: 91, top: "#d8b0b8", bottom: "#c69ba7", alpha: 0.96 });
+      mist(H * 0.79, H * 0.13, 0.26);
+      ridge({ baseY: H * 0.94, amp: H * 0.15, freq: 0.00145, seed: 101, top: "#bd8e9c", bottom: "#a47587", alpha: 1 });
+      ridge({ baseY: H * 1.04, amp: H * 0.08, freq: 0.0018, seed: 113, top: "#a37485", bottom: "#916579", alpha: 0.95 });
+      grain(0.055, 9);
+      paperWash(0.06);
+    },
+    liusha() {
+      fillRect(0, 0, W, H, lg(0, 0, 0, H, [[0, "#faf8f3"], [0.45, "#f1f1ec"], [1, "#e7e7df"]]));
+      fillRect(0, 0, W, H, radial(W * 0.71, H * 0.24, W * 0.5, [[0, "rgba(255,246,224,0.7)"], [0.55, "rgba(255,244,220,0.15)"], [1, "rgba(255,244,220,0)"]]));
+      sun(W * 0.71, H * 0.26, W * 0.046, "#fffdf3", "#ede2c8", "rgba(247,230,198,0.5)");
+      softBlob(W * 0.22, H * 0.2, W * 0.24, H * 0.03, "#ffffff", 0.55, 48);
+      softBlob(W * 0.52, H * 0.33, W * 0.22, H * 0.026, "#ffffff", 0.35, 50);
+      birds([[W * 0.42, H * 0.25, 0.62, 0], [W * 0.455, H * 0.225, 0.44, 0.05]], "rgba(120,108,88,0.32)");
+      ridge({ baseY: H * 0.645, amp: H * 0.09, freq: 0.0011, seed: 12, top: "#dde5df", bottom: "#d3ddd6", alpha: 0.92 });
+      mist(H * 0.64, H * 0.12, 0.34);
+      ridge({ baseY: H * 0.745, amp: H * 0.13, freq: 0.00095, seed: 27, top: "#efe2cc", bottom: "#e1cdb0", alpha: 0.98, oct: 4 });
+      mist(H * 0.755, H * 0.09, 0.2, "251,245,232");
+      ridge({ baseY: H * 0.845, amp: H * 0.15, freq: 0.00115, seed: 39, top: "#e0caaa", bottom: "#d0b692", alpha: 1, oct: 4 });
+      mist(H * 0.85, H * 0.08, 0.16, "251,241,226");
+      ridge({ baseY: H * 0.965, amp: H * 0.115, freq: 0.0014, seed: 51, top: "#cfb693", bottom: "#bd9f7a", alpha: 0.98, oct: 4 });
+      ridge({ baseY: H * 1.05, amp: H * 0.07, freq: 0.0017, seed: 63, top: "#b99b76", bottom: "#a98a67", alpha: 0.92, oct: 3 });
+      grain(0.06, 5);
+      paperWash(0.055);
+    },
+    zhulu() {
+      fillRect(0, 0, W, H, lg(0, 0, 0, H, [[0, "#f8faf3"], [0.4, "#eef5ea"], [1, "#e1eee3"]]));
+      fillRect(0, 0, W, H, radial(W * 0.72, H * 0.2, W * 0.6, [[0, "rgba(255,249,226,0.65)"], [0.5, "rgba(255,249,226,0.14)"], [1, "rgba(255,249,226,0)"]]));
+      // 光斑
+      for (const [x, y, r, a] of [[0.68, 0.2, 0.09, 0.45], [0.78, 0.32, 0.055, 0.35], [0.6, 0.36, 0.04, 0.3], [0.86, 0.16, 0.06, 0.32], [0.24, 0.18, 0.055, 0.32]]) {
+        softBlob(W * x, H * y, W * r, W * r, "#fffdf2", a, 26);
+      }
+      // 远景竹雾
+      softBlob(W * 0.78, H * 0.62, W * 0.35, H * 0.28, "#cfe3d2", 0.5, 70);
+      softBlob(W * 0.2, H * 0.68, W * 0.3, H * 0.3, "#d8ead8", 0.45, 70);
+
+      function stalk(xBase, xTop, widthBase, widthTop, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = lg(xBase, H, xTop, 0, [[0, color[1]], [1, color[0]]]);
+        ctx.beginPath();
+        ctx.moveTo(xBase - widthBase / 2, H + 20);
+        ctx.quadraticCurveTo((xBase + xTop) / 2 - widthBase * 0.36, H * 0.5, xTop - widthTop / 2, -20);
+        ctx.lineTo(xTop + widthTop / 2, -20);
+        ctx.quadraticCurveTo((xBase + xTop) / 2 + widthBase * 0.36, H * 0.5, xBase + widthBase / 2, H + 20);
+        ctx.closePath(); ctx.fill();
+        // 竹节
+        ctx.strokeStyle = "rgba(255,255,255,0.36)"; ctx.lineWidth = Math.max(2, widthBase * 0.06);
+        for (let i = 1; i < 9; i++) {
+          const t = i / 9;
+          const yy = H * (1 - t);
+          const xx = xBase + (xTop - xBase) * t + Math.sin(t * 5.1 + xBase) * 4;
+          ctx.beginPath(); ctx.moveTo(xx - widthBase * 0.42 * (1 - t * 0.6), yy); ctx.lineTo(xx + widthBase * 0.42 * (1 - t * 0.6), yy + 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 右侧淡竹
+      stalk(W * 0.955, W * 0.93, 34, 18, ["#a6c1a8", "#c0d5bf"], 0.55);
+      stalk(W * 0.985, W * 0.978, 28, 16, ["#9bb9a1", "#c5d9c4"], 0.5);
+
+      // 左侧前景竹
+      stalk(W * 0.045, W * 0.075, 46, 22, ["#8cae94", "#b4cdb8"], 0.75);
+      stalk(W * 0.085, W * 0.11, 36, 18, ["#99b8a0", "#c1d6c3"], 0.62);
+      stalk(W * 0.135, W * 0.12, 26, 15, ["#a5c1a9", "#c9dcc9"], 0.5);
+
+      // 竹叶
+      const leaves = [
+        // 左侧
+        [W * 0.065, H * 0.12, 190, 28, 0.48, "#7fa48b", 0.72], [W * 0.07, H * 0.13, 170, 24, -0.28, "#89ad94", 0.66], [W * 0.075, H * 0.14, 145, 22, 0.95, "#96b59d", 0.58],
+        [W * 0.075, H * 0.2, 165, 24, 0.35, "#7fa38a", 0.62], [W * 0.08, H * 0.2, 150, 20, -0.42, "#8daf96", 0.58], [W * 0.08, H * 0.21, 130, 20, 1.02, "#95b59c", 0.5],
+        [W * 0.11, H * 0.095, 160, 23, 0.52, "#88ab92", 0.6], [W * 0.11, H * 0.1, 150, 21, -0.18, "#95b69c", 0.55], [W * 0.115, H * 0.105, 125, 19, 1.08, "#a2bea8", 0.45],
+        [W * 0.12, H * 0.3, 150, 22, 0.28, "#8eae96", 0.45], [W * 0.12, H * 0.3, 130, 18, -0.55, "#9bb8a1", 0.42],
+        [W * 0.135, H * 0.17, 135, 19, 0.62, "#9db9a2", 0.44], [W * 0.135, H * 0.17, 125, 19, -0.12, "#a6c0aa", 0.4],
+        // 右侧
+        [W * 0.95, H * 0.09, 165, 24, Math.PI - 0.5, "#8aad93", 0.52], [W * 0.95, H * 0.095, 150, 21, Math.PI + 0.22, "#98b7a0", 0.48], [W * 0.945, H * 0.1, 125, 18, Math.PI - 1.05, "#a3bea9", 0.42],
+        [W * 0.975, H * 0.19, 150, 22, Math.PI - 0.4, "#93b499", 0.46], [W * 0.975, H * 0.19, 125, 17, Math.PI + 0.35, "#9fbba5", 0.4],
+        [W * 0.985, H * 0.075, 130, 19, Math.PI - 0.62, "#a6c0aa", 0.4],
+      ];
+      for (const [x, y, len, wd, ang, col, a] of leaves) leaf(x, y, len, wd, ang, col, a);
+
+      // 斜向柔光
+      softBlob(W * 0.48, H * 0.08, W * 0.3, H * 0.06, "#ffffff", 0.5, 60);
+      softBlob(W * 0.6, H * 0.78, W * 0.45, H * 0.2, "#ffffff", 0.35, 80);
+      mist(H * 0.62, H * 0.35, 0.25);
+      grain(0.055, 18);
+      paperWash(0.05);
+    },
+    daishan() {
+      fillRect(0, 0, W, H, lg(0, 0, 0, H, [[0, "#f4f8fa"], [0.4, "#e9f0f5"], [1, "#dbe6ee"]]));
+      fillRect(0, 0, W, H, radial(W * 0.64, H * 0.22, W * 0.58, [[0, "rgba(255,243,220,0.6)"], [0.5, "rgba(255,243,220,0.16)"], [1, "rgba(255,243,220,0)"]]));
+      sun(W * 0.64, H * 0.245, W * 0.043, "#fffaf0", "#f3e4c8", "rgba(247,229,199,0.5)");
+      softBlob(W * 0.25, H * 0.22, W * 0.26, H * 0.035, "#ffffff", 0.55, 50);
+      softBlob(W * 0.5, H * 0.36, W * 0.23, H * 0.03, "#ffffff", 0.4, 50);
+      softBlob(W * 0.86, H * 0.4, W * 0.16, H * 0.028, "#ffffff", 0.35, 44);
+      birds([[W * 0.46, H * 0.22, 0.66, -0.04], [W * 0.495, H * 0.195, 0.44, 0.05], [W * 0.52, H * 0.24, 0.36, 0.03]], "rgba(84,110,130,0.34)");
+      ridge({ baseY: H * 0.605, amp: H * 0.2, freq: 0.001, seed: 61, top: "#c5d4df", bottom: "#b4c7d5", alpha: 0.9 });
+      mist(H * 0.6, H * 0.14, 0.35);
+      ridge({ baseY: H * 0.735, amp: H * 0.215, freq: 0.00128, seed: 73, top: "#a2b8c9", bottom: "#8ba6ba", alpha: 0.96 });
+      mist(H * 0.74, H * 0.13, 0.3);
+      ridge({ baseY: H * 0.885, amp: H * 0.16, freq: 0.0016, seed: 87, top: "#7c99b0", bottom: "#63829a", alpha: 1 });
+      ridge({ baseY: H * 1.02, amp: H * 0.09, freq: 0.0019, seed: 97, top: "#65849c", bottom: "#54748d", alpha: 0.95 });
+      mist(H * 0.92, H * 0.12, 0.12);
+      grain(0.06, 11);
+      paperWash(0.055);
+    },
+  };
+
+  function icon() {
+    // 512 x 512 rounded-square app icon
+    const S = W;
+    ctx.clearRect(0, 0, S, S);
+    const pad = S * 0.055, r = S * 0.225;
+    // rounded rect path
+    function rr(x, y, w, h, rr) {
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y); ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+    }
+    ctx.save();
+    ctx.shadowColor = "rgba(55,92,74,0.28)"; ctx.shadowBlur = S * 0.085; ctx.shadowOffsetY = S * 0.035;
+    rr(pad, pad, S - pad * 2, S - pad * 2, r);
+    ctx.fillStyle = lg(pad, pad, S - pad, S - pad, [[0, "#7fa892"], [0.5, "#5f8b77"], [1, "#456c5c"]]);
+    ctx.fill();
+    ctx.restore();
+    // inner soft highlight
+    ctx.save();
+    rr(pad, pad, S - pad * 2, S - pad * 2, r); ctx.clip();
+    ctx.fillStyle = radial(S * 0.28, S * 0.18, S * 0.85, [[0, "rgba(255,255,255,0.28)"], [0.55, "rgba(255,255,255,0.04)"], [1, "rgba(0,30,20,0.1)"]]);
+    ctx.fillRect(0, 0, S, S);
+    // seal-like faint bottom ring
+    ctx.strokeStyle = "rgba(255,248,226,0.16)"; ctx.lineWidth = S * 0.012;
+    ctx.beginPath(); ctx.arc(S * 0.84, S * 0.86, S * 0.3, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(S * 0.84, S * 0.86, S * 0.215, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // 仓 glyph
+    ctx.save();
+    ctx.fillStyle = "#fbf7ea";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `700 ${Math.round(S * 0.56)}px "CJ Serif", "Noto Serif SC", serif`;
+    ctx.shadowColor = "rgba(28,54,43,0.25)"; ctx.shadowBlur = S * 0.035; ctx.shadowOffsetY = S * 0.012;
+    ctx.fillText("仓", S * 0.5, S * 0.515);
+    ctx.restore();
+    // small vermilion seal dot bottom-right
+    ctx.save();
+    ctx.shadowColor = "rgba(40,60,50,0.25)"; ctx.shadowBlur = S * 0.02; ctx.shadowOffsetY = S * 0.008;
+    rr(S * 0.755, S * 0.71, S * 0.135, S * 0.135, S * 0.038);
+    ctx.fillStyle = "#c4684f"; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#fff6e8"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `600 ${Math.round(S * 0.082)}px "CJ Serif", "Noto Serif SC", serif`;
+    ctx.fillText("字", S * 0.823, S * 0.782);
+    ctx.restore();
+  }
+
+  window.paintAsset = async (kind, w, h) => {
+    W = w; H = h;
+    c.width = W; c.height = H;
+    ctx = c.getContext("2d");
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load('700 200px "CJ Serif"'); await document.fonts.ready; } catch (e) {}
+    }
+    if (kind === "icon") icon(); else if (painters[kind]) painters[kind](); else painters.qinglan();
+    if (kind === "icon") return c.toDataURL("image/png");
+    return c.toDataURL("image/jpeg", 0.9);
+  };
+  (async () => {
+    if (document.fonts && document.fonts.load) {
+      try { await document.fonts.load('700 200px "CJ Serif"'); await document.fonts.ready; } catch (e) {}
+    }
+    window.__assetReady = true;
+  })();
+})();
+</script>
+</body>
+</html>
