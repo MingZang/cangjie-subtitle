@@ -457,7 +457,7 @@ export class SubtitleEditor {
       const seg = e.target.closest('[data-ed-seg]'); if (seg) { this.setStyleField(seg.dataset.edSeg, seg.dataset.value, seg); this._styleHist = false; return; }
       const act = e.target.closest('[data-ed-action]'); if (act) { this.onInspectorAction(act.dataset.edAction, act); return; }
       const openF = e.target.closest('[data-ed-open-folder]');
-      if (openF && this.api) this.api.showItemInFolder(openF.dataset.edOpenFolder);
+      if (openF && this.api) this.openRevealPath(openF.dataset.edOpenFolder);
     });
     insp.addEventListener('input', e => {
       const t = e.target;
@@ -479,7 +479,7 @@ export class SubtitleEditor {
     this.els.exportBar.addEventListener('click', e => {
       const b = e.target.closest('[data-ed-bar-action]');
       if (!b) return;
-      if (b.dataset.edBarAction === 'folder') this.api.showItemInFolder(b.dataset.path);
+      if (b.dataset.edBarAction === 'folder') this.openRevealPath(b.dataset.path);
       else if (b.dataset.edBarAction === 'close') this.els.exportBar.hidden = true;
     });
 
@@ -530,6 +530,18 @@ export class SubtitleEditor {
       this._showPreviewError('预览准备失败：' + String(err && err.message || err));
     }
   }
+  async openRevealPath(targetPath) {
+    if (!this.api || typeof this.api.showItemInFolder !== 'function') return;
+    let res = null; let err = '';
+    try { res = await this.api.showItemInFolder(targetPath); } catch (e) { err = String(e && e.message || e); }
+    if (res && res.ok) return;
+    if (typeof this.api.openOutputDir === 'function') {
+      try { const fallbackErr = await this.api.openOutputDir(); if (!fallbackErr) return; err = fallbackErr || err; } catch (e) { err = err || String(e && e.message || e); }
+    }
+    const msg = (res && res.error) || err || '文件或所在文件夹不存在';
+    if (typeof this.toast === 'function') this.toast('无法打开文件夹：' + msg, 'info');
+  }
+
   _showPreviewError(msg) {
     this.previewError = msg;
     if (!this.els || !this.els.loading) return;

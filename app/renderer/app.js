@@ -1678,7 +1678,9 @@ function openBatchDoneModal(successes, failures) {
   $('[data-modal-cancel]', modal).addEventListener('click', () => closeModal());
   $('[data-modal-open-folder]', modal).addEventListener('click', async () => {
     if (!api) return;
-    if (firstOut) await api.showItemInFolder(firstOut); else await api.openOutputDir();
+    let opened = false; let openErr = '';
+    if (firstOut) { const res = await api.showItemInFolder(firstOut); if (res && res.ok) opened = true; else openErr = (res && res.error) || ''; }
+    if (!opened) { const err = await api.openOutputDir(); if (err) toast('无法打开字幕所在文件夹：' + (err || openErr || '未知错误'), 'info'); }
   });
   const editBtns = $$('[data-modal-edit]', modal);
   for (const b of editBtns) b.addEventListener('click', async () => { const id = b.dataset.modalEdit; closeModal(); await openEditorForTask(id); });
@@ -2993,8 +2995,8 @@ function bindEvents() {
         } catch (err) { toast('安装字体失败：' + String(err && err.message || err), 'info'); }
         break;
       }
-      case 'font-open-folder': { if (api && api.fonts) { const err = await api.fonts.openFolder(); if (err) toast('无法打开自定义字体文件夹', 'info'); } break; }
-      case 'font-open-builtin-folder': { if (api && api.fonts && api.fonts.openBuiltinFolder) { const err = await api.fonts.openBuiltinFolder(); if (err) toast('无法打开内置字体文件夹', 'info'); } break; }
+      case 'font-open-folder': { if (api && api.fonts) { const err = await api.fonts.openFolder(); if (err) toast('无法打开自定义字体文件夹：' + err, 'info'); } break; }
+      case 'font-open-builtin-folder': { if (api && api.fonts && api.fonts.openBuiltinFolder) { const err = await api.fonts.openBuiltinFolder(); if (err) toast('无法打开内置字体文件夹：' + err, 'info'); } break; }
       case 'font-remove': {
         if (!api || !api.fonts) break;
         const fid = actionEl.dataset.fontId;
@@ -3017,9 +3019,9 @@ function bindEvents() {
         state.customWallpaper = null; if (state.wallpaper === 'custom') state.wallpaper = 'qinglan';
         saveState(); applyWallpaper(); renderSettings(); toast('已移除自定义壁纸', 'check'); break;
       }
-      case 'open-output-dir': { if (api) { const err = await api.openOutputDir(); if (err) toast('无法打开输出目录', 'info'); } break; }
-      case 'open-data-dir': { if (api && api.openDataDir) { const err = await api.openDataDir(); if (err) toast('无法打开用户数据目录', 'info'); } break; }
-      case 'open-models-dir': { if (api) { const err = await api.openModelsDir(); if (err) toast('无法打开模型目录', 'info'); } break; }
+      case 'open-output-dir': { if (api) { const err = await api.openOutputDir(); if (err) toast('无法打开输出目录：' + err, 'info'); } break; }
+      case 'open-data-dir': { if (api && api.openDataDir) { const err = await api.openDataDir(); if (err) toast('无法打开用户数据目录：' + err, 'info'); } break; }
+      case 'open-models-dir': { if (api) { const err = await api.openModelsDir(); if (err) toast('无法打开模型目录：' + err, 'info'); } break; }
       case 'open-legal': {
         const legalName = actionEl.dataset.legal || '';
         if (api && api.readLegal) {

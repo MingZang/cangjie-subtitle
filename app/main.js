@@ -957,25 +957,69 @@ function setupIpc() {
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
   }));
 
-  ipcMain.handle('shell:openOutput', async () => {
-    await fsp.mkdir(OUTPUT_DIR, { recursive: true });
-    return shell.openPath(OUTPUT_DIR);
-  });
-  ipcMain.handle('shell:openModels', async () => {
-    await fsp.mkdir(MODELS_DIR, { recursive: true });
-    return shell.openPath(MODELS_DIR);
-  });
-  ipcMain.handle('shell:openData', async () => {
-    await fsp.mkdir(DATA_DIR, { recursive: true });
-    return shell.openPath(DATA_DIR);
-  });
+  async function openFolderSafe(target, opts) {
+    const create = !opts || opts.create !== false;
+    const raw = typeof target === 'string' ? target.trim() : '';
+    if (!raw) return '路径为空';
+    let dir;
+    try { dir = path.resolve(raw); } catch { return '无效路径'; }
+    try {
+      const before = await fsp.stat(dir).catch(() => null);
+      if (!before) {
+        if (!create) return '文件夹不存在：' + dir;
+        await fsp.mkdir(dir, { recursive: true });
+      } else if (!before.isDirectory()) {
+        return '不是文件夹：' + dir;
+      }
+      const st = await fsp.stat(dir);
+      if (!st.isDirectory()) return '不是文件夹：' + dir;
+      await fsp.access(dir, fs.constants.R_OK);
+    } catch (err) {
+      return '文件夹不存在或无法访问：' + dir;
+    }
+    try {
+      const err = await shell.openPath(dir);
+      return err ? '系统无法打开文件夹：' + err : '';
+    } catch (err) {
+      return '系统无法打开文件夹：' + String(err && err.message || err);
+    }
+  }
+  async function revealInFolderSafe(target) {
+    const raw = typeof target === 'string' ? target.trim() : '';
+    if (!raw) return { ok: false, error: '路径为空' };
+    let p;
+    try { p = path.resolve(raw); } catch { return { ok: false, error: '无效路径' }; }
+    let dir = '';
+    try {
+      const st = await fsp.stat(p);
+      if (st.isDirectory()) dir = p;
+      else if (st.isFile()) dir = path.dirname(p);
+    } catch { /* 导出文件可能已被移动或删除，尝试打开最近仍存在的上级目录 */ }
+    if (!dir) {
+      let cur = path.dirname(p);
+      for (let i = 0; i < 5; i++) {
+        try { const st = await fsp.stat(cur); if (st.isDirectory()) { dir = cur; break; } } catch {}
+        const up = path.dirname(cur);
+        if (up === cur) break;
+        cur = up;
+      }
+    }
+    if (!dir) return { ok: false, error: '文件或所在文件夹不存在' };
+    const err = await openFolderSafe(dir, { create: false });
+    if (err) return { ok: false, error: err };
+    return { ok: true, path: dir };
+  }
+  ipcMain.handle('shell:openOutput', async () => openFolderSafe(OUTPUT_DIR, { create: true }));
+  ipcMain.handle('shell:openModels', async () => openFolderSafe(MODELS_DIR, { create: true }));
+  ipcMain.handle('shell:openData', async () => openFolderSafe(DATA_DIR, { create: true }));
   ipcMain.handle('legal:open', async (_e, name) => {
     const allowed = { terms: '用户协议.txt', privacy: '隐私政策.txt', disclaimer: '免责声明.txt' };
     const file = allowed[String(name || '')];
     if (!file) return '不支持的文档类型';
     const fp = path.join(LEGAL_DIR, file);
     if (!fs.existsSync(fp)) return '找不到法律文档：' + file;
-    return shell.openPath(fp);
+    try { const err = await shell.openPath(fp); return err ? '系统无法打开法律文档：' + err : ''; }
+    catch (err) { return '系统无法打开法律文档：' + String(err && err.message || err); }
   });
   ipcMain.handle('legal:read', async (_e, name) => {
     const allowed = { terms: '用户协议.txt', privacy: '隐私政策.txt', disclaimer: '免责声明.txt' };
@@ -989,13 +1033,7 @@ function setupIpc() {
       return { ok: false, error: '找不到法律文档：' + file };
     }
   });
-  ipcMain.handle('shell:showItemInFolder', async (_e, p) => {
-    if (typeof p !== 'string' || !p || !fs.existsSync(p)) return false;
-    try {
-      shell.showItemInFolder(path.resolve(p));
-      return true;
-    } catch { return false; }
-  });
+  ipcMain.handle('shell:showItemInFolder', async (_e, p) => revealInFolderSafe(p));
 
   // ------- 内核流水线 -------
   ipcMain.handle('pipeline:preflight', async (_e, payload) => {
@@ -1397,13 +1435,8 @@ function setupIpc() {
     if (path.dirname(full).toLowerCase() !== path.resolve(USER_FONTS_DIR).toLowerCase()) return { ok: false, error: '无效字体路径' };
     try { await fsp.unlink(full); return { ok: true }; } catch (err) { return { ok: false, error: err.message }; }
   });
-  ipcMain.handle('fonts:openFolder', async () => {
-    await fsp.mkdir(USER_FONTS_DIR, { recursive: true });
-    return shell.openPath(USER_FONTS_DIR);
-  });
-  ipcMain.handle('fonts:openBuiltinFolder', async () => {
-    return shell.openPath(FONTS_ASSET_DIR);
-  });
+  ipcMain.handle('fonts:openFolder', async () => openFolderSafe(USER_FONTS_DIR, { create: true }));
+  ipcMain.handle('fonts:openBuiltinFolder', async () => openFolderSafe(FONTS_ASSET_DIR, { create: false }));
 
   ipcMain.handle('preview:ensure', async (_e, payload) => {
     const projectId = String(payload && payload.projectId || '');

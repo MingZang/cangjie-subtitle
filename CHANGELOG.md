@@ -9,4 +9,4 @@
 - **验证**：内置 Python 与 ctranslate2、faster-whisper、llama.cpp、numpy、av、onnxruntime、jieba 导入通过；独立版主窗口启动正常；压缩包 CRC 校验通过。
 - **文档**：更新 README、models/README.md、runtime/README.md 与使用说明。
 - **法律文档**：用户协议、隐私政策、免责声明改为软件内弹窗阅读，不再依赖系统 `.txt` 文件关联。
-
+- **文件夹按钮**：统一校验目录存在与可访问；定位字幕改为打开所在文件夹，失效路径自动回退，失败仅显示中文提示，不再弹 Windows 系统错误。
