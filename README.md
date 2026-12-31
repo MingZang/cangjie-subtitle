@@ -81,18 +81,20 @@ licenses/            第三方许可与版权声明
 法律文档/            用户协议、隐私政策、免责声明
 scripts/             模型下载脚本与发布打包工具
 models/              模型清单、状态与许可（权重不随仓库分发）
-runtime/             运行时说明（二进制由本机构建或便携包提供）
+runtime/             运行时说明（独立版内置 Python/FFmpeg/CUDA；二进制不提交）
 使用说明.txt          面向最终用户的详细使用说明
 ```
 
-## 快速开始（直接使用）
+## 独立无模型版（推荐直接使用）
 
-本仓库是**源码仓库**；体积较大的模型权重、Python / CUDA / Electron 二进制与完整便携包未提交到 GitHub。
+独立便携包约 **2.36GB**，解压后双击 `仓颉字幕.exe` 即可；不需要安装 Python、CUDA Toolkit 或 FFmpeg。
 
-- 如你获取到作者发布的 **独立便携版**：解压后双击 `仓颉字幕.exe` 即可运行，无需安装 Python、CUDA Toolkit、FFmpeg 或联网下载模型。
-- 独立便携版内置完整 Python 3.13、Electron、FFmpeg、CUDA 运行库和 6 个本地模型；压缩包约 26GB，解压约 29GB，不放入 Git 仓库。
+- **已内置**：Python 3.13.11、Electron、FFmpeg、CUDA 12/13 与全部 Python 依赖。
+- **修复**：旧发布版依赖开发机 `D:\Python313`，换电脑会出现“识别内核异常退出（代码 3221226505）”且日志为空；新独立版不再依赖本机路径。
+- **不含模型**：模型权重（约 25GB）需按下方说明下载并放入 `models/`；包内可双击 `下载模型.cmd` 自动下载前 5 个模型。
+- 本仓库只保存源码与文档；独立包、模型与第三方二进制不提交到 Git。
 
-运行环境：Windows 10/11 x64；GPU 加速建议 NVIDIA 显卡（支持 CUDA 12 的较新驱动），显存与内存门槛详见 [docs/电脑使用门槛.md](docs/电脑使用门槛.md)。
+运行环境：Windows 10/11 x64；GPU 加速建议 NVIDIA 显卡。详见 [更新记录](CHANGELOG.md) 与 [docs/电脑使用门槛.md](docs/电脑使用门槛.md)。
 
 ## 从源码运行（开发）
 
@@ -120,92 +122,35 @@ npm start
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-release.ps1
 ```
 
-> 独立便携版还需要将完整 Python 运行时放入 `runtime/python`（主进程会优先使用它），并保留 `runtime/bin`、`runtime/cuda12`、`runtime/cuda13` 与 `models`。模型与第三方运行时许可见 `licenses/`、`models/LICENSES.txt`、`THIRD_PARTY_NOTICES.txt`。
+> 独立便携版将完整 Python 放入 `runtime/python`（主进程优先使用，不依赖 `runtime/venv` 或本机 Python），并保留 `runtime/bin`、`runtime/cuda12`、`runtime/cuda13`。模型与第三方运行时许可见 `licenses/`、`models/LICENSES.txt`、`THIRD_PARTY_NOTICES.txt`。
 
-## 模型与体积说明
+## 体积说明
 
-| 组件 | 体积（约） | 是否提交到仓库 |
+| 组件 | 约体积 | 是否进入 Git |
 |---|---:|---|
-| 语音识别 3 个模型（Kotoba / Large-v3 Turbo / Large-v3） | 5.8 GB | 否 |
-| 翻译 3 个模型（Hy-MT3 1.8B / 7B Q4 / Q8） | 14.6 GB | 否 |
-| 审校模型（Qwen3-8B-Heretic Q4_K_M） | 4.7 GB | 否 |
-| 独立运行时（Python + CUDA + FFmpeg + Electron） | ~3.8 GB | 否 |
-| 完整便携包 ZIP | 26.05 GB | 否 |
+| 独立无模型包 ZIP | 2.36GB | 否 |
+| 运行库（Python、Electron、FFmpeg、CUDA）解压后 | 3.75GB | 否 |
+| 模型权重（6 个） | 25GB | 否 |
 
-GitHub 单文件限制 100MB、Release 单附件限制 2GB，因此 4.7–8.1GB 的单体模型权重与 26GB 便携包无法直接通过普通 Git 仓库分发。  
-本仓库已保留模型清单、许可、下载脚本与快速开始文档；模型权重建议从原发布渠道或 ModelScope 获取，运行时由本地构建或便携包提供。
+GitHub 仓库只保留代码、文档、模型清单与下载脚本。
 
-- 模型清单与状态：[models/manifest.json](models/manifest.json)、[models/LICENSES.txt](models/LICENSES.txt)
-- 下载脚本：[scripts/download_models.py](scripts/download_models.py)
-- 说明：[models/README.md](models/README.md)
+## 模型下载与放置
 
-## 下载好的模型放哪个文件夹？
+模型不随包附带。请保持文件名和目录结构，不要直接堆在 `models/` 根目录：
 
-所有模型都放在仓库根目录下的 `models/` 文件夹里，**必须按下面的目录结构放置**，不要把所有文件直接散放在 `models/` 根目录：
+| 模型 | 下载来源 | 放置目录（位于 `models/` 下） |
+|---|---|---|
+| Whisper Large-v3 Turbo | [ModelScope](https://www.modelscope.cn/models/pengzhendong/faster-whisper-large-v3-turbo) | `asr/faster-whisper-large-v3-turbo/` |
+| Whisper Large-v3 | [ModelScope](https://www.modelscope.cn/models/pengzhendong/faster-whisper-large-v3) | `asr/faster-whisper-large-v3/` |
+| Kotoba Whisper v2.0 | [ModelScope](https://www.modelscope.cn/models/philpw99/kotoba-whisper-v2.0-faster) | `asr/kotoba-whisper-v2.0-faster/` |
+| Hy-MT3-7B GGUF（Q4_K_M / Q8_0） | [ModelScope](https://www.modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-7B-GGUF) | `translation/Hy-MT3-7B-GGUF/` |
+| Hy-MT3-1.8B GGUF（Q8_0） | [ModelScope](https://www.modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF) | `translation/Hy-MT3-1.8B-GGUF/` |
+| Qwen3-8B-Heretic Q4_K_M（可选审校） | [Ollama](https://ollama.com/R4C3R/qwen3-8b-heretic:q4_k_m) | `translation/Qwen3-8B-heretic-GGUF/Qwen3-8B-heretic-Q4_K_M.gguf` |
 
-```text
-仓颉字幕/
-└─ models/
-   ├─ asr/
-   │  ├─ faster-whisper-large-v3-turbo/   ← 极速档识别模型
-   │  │  ├─ model.bin
-   │  │  ├─ config.json
-   │  │  ├─ tokenizer.json
-   │  │  ├─ vocabulary.json
-   │  │  ├─ preprocessor_config.json
-   │  │  └─ README.md
-   │  ├─ faster-whisper-large-v3/         ← 高精度档识别模型
-   │  │  └─ （文件结构同上）
-   │  └─ kotoba-whisper-v2.0-faster/      ← Kotoba 识别模型
-   │     └─ （model.bin + 配置、词表等文件）
-   └─ translation/
-      ├─ Hy-MT3-7B-GGUF/                   ← 主力翻译模型（7B）
-      │  ├─ Hy-MT3-7B-Q4_K_M.gguf          ← 均衡/高精度档使用
-      │  ├─ Hy-MT3-7B-Q8_0.gguf            ← 极致质量档使用
-      │  ├─ LICENSE.txt
-      │  └─ README.md / README_CN.md / configuration.json
-      ├─ Hy-MT3-1.8B-GGUF/                 ← 极速省显存档翻译模型
-      │  ├─ Hy-MT3-1.8B-Q8_0.gguf
-      │  └─ LICENSE.txt / README.md / README_CN.md / configuration.json
-      └─ Qwen3-8B-heretic-GGUF/            ← 独立审校模型
-         ├─ Qwen3-8B-heretic-Q4_K_M.gguf   ← 文件名必须保持一致
-         └─ LICENSE.txt
-```
-
-说明：
-
-- **自动下载**：`python scripts/download_models.py` 会自动在 `models/` 下创建对应子目录并放入文件，不需要手动移动；它会下载上面前 5 个模型。
-- **手动下载**：下载后请保持压缩包/仓库内的原始文件名，把每个模型的完整文件组放进对应的子文件夹，不要只放主权重而漏掉 `config.json`、`tokenizer.json`、`vocabulary.json` 等配置文件。
-- **审校模型**：从 Ollama 获取后，把 blob 重命名为 `Qwen3-8B-heretic-Q4_K_M.gguf`，放进 `models/translation/Qwen3-8B-heretic-GGUF/`。
-- **下载后校验**：在项目根目录运行 `python scripts/download_models.py --verify`；全部通过后，软件设置页/工作台「本地模型」会显示 6 个模型「已就绪」。
-- 如果你拿到的是完整独立便携版，模型已经放在同样的 `models/` 目录中，直接使用即可，无需再下载。
-
-## 模型直接下载链接
-
-模型权重属于各自的开源/开放许可项目，**不需要由本仓库重复上传**；按需从下面的来源下载即可。全部下载到 `models/` 并按目录放置后，软件即可离线运行。
-
-| 用途 | 推荐模型 | 下载来源（定向链接） | 放置目录 |
-|---|---|---|---|
-| 日语 ASR · 速度档 | Whisper Large-v3 Turbo（CTranslate2） | [ModelScope · pengzhendong/faster-whisper-large-v3-turbo](https://www.modelscope.cn/models/pengzhendong/faster-whisper-large-v3-turbo) | `models/asr/faster-whisper-large-v3-turbo/` |
-| 日语 ASR · 质量档 | Whisper Large-v3（CTranslate2） | [ModelScope · pengzhendong/faster-whisper-large-v3](https://www.modelscope.cn/models/pengzhendong/faster-whisper-large-v3) | `models/asr/faster-whisper-large-v3/` |
-| 日语 ASR · 轻量档 | Kotoba Whisper v2.0 faster | [ModelScope · philpw99/kotoba-whisper-v2.0-faster](https://www.modelscope.cn/models/philpw99/kotoba-whisper-v2.0-faster) | `models/asr/kotoba-whisper-v2.0-faster/` |
-| 日中翻译 · 主力 | 混元 Hy-MT3-7B GGUF（Q4_K_M / Q8_0） | [ModelScope · Tencent-Hunyuan/Hy-MT3-7B-GGUF](https://www.modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-7B-GGUF) | `models/translation/Hy-MT3-7B-GGUF/` |
-| 日中翻译 · 快速档 | 混元 Hy-MT3-1.8B GGUF（Q8_0） | [ModelScope · Tencent-Hunyuan/Hy-MT3-1.8B-GGUF](https://www.modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF) | `models/translation/Hy-MT3-1.8B-GGUF/` |
-| 独立审校 | Qwen3-8B-Heretic（Q4_K_M，约 5GB） | [Ollama · R4C3R/qwen3-8b-heretic:q4_k_m](https://ollama.com/R4C3R/qwen3-8b-heretic:q4_k_m) | `models/translation/Qwen3-8B-heretic-GGUF/Qwen3-8B-heretic-Q4_K_M.gguf` |
-
-**自动下载（推荐）**：前 5 个模型已写入自动下载器，使用 ModelScope 国内 CDN、支持断点续传与 SHA-256 校验：
-
-```powershell
-python scripts/download_models.py
-```
-
-**审校模型手动下载**：该模型来自 Ollama 社区打包，不在自动下载器中：
-
-```powershell
-ollama pull R4C3R/qwen3-8b-heretic:q4_k_m
-```
-
-然后从 Ollama 模型存储中取出对应 blob（SHA-256 前缀 `a0bed9f371e5`，约 5.03GB），重命名为 `Qwen3-8B-heretic-Q4_K_M.gguf`，放入 `models/translation/Qwen3-8B-heretic-GGUF/` 即可。每个模型的体积、SHA-256 与目录见 [models/README.md](models/README.md) 和 [models/manifest.json](models/manifest.json)。
+- **独立版自动下载**：双击包内 `下载模型.cmd`（下载前 5 个，支持断点续传与 SHA-256 校验）。
+- **源码环境下载**：`python scripts/download_models.py`；只校验：`python scripts/download_models.py --verify`。
+- **可选审校模型**：`ollama pull R4C3R/qwen3-8b-heretic:q4_k_m`，取 sha256 前缀 `a0bed9f371e5` 的 blob，重命名为 `Qwen3-8B-heretic-Q4_K_M.gguf` 放入上表目录；不下也不影响识别/翻译。
+- 完整目录树、文件清单与许可见 [models/README.md](models/README.md)、[models/manifest.json](models/manifest.json)。
 
 ## 许可与合规
 
