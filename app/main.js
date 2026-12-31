@@ -977,6 +977,18 @@ function setupIpc() {
     if (!fs.existsSync(fp)) return '找不到法律文档：' + file;
     return shell.openPath(fp);
   });
+  ipcMain.handle('legal:read', async (_e, name) => {
+    const allowed = { terms: '用户协议.txt', privacy: '隐私政策.txt', disclaimer: '免责声明.txt' };
+    const titles = { terms: '用户协议', privacy: '隐私政策', disclaimer: '免责声明' };
+    const file = allowed[String(name || '')];
+    if (!file) return { ok: false, error: '不支持的文档类型' };
+    try {
+      const content = await fsp.readFile(path.join(LEGAL_DIR, file), 'utf8');
+      return { ok: true, title: titles[String(name)] || file, content };
+    } catch (err) {
+      return { ok: false, error: '找不到法律文档：' + file };
+    }
+  });
   ipcMain.handle('shell:showItemInFolder', async (_e, p) => {
     if (typeof p !== 'string' || !p || !fs.existsSync(p)) return false;
     try {

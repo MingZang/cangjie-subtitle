@@ -411,6 +411,27 @@ function preloadWallpapers() {
 /* ==========================================================================
    三、通用 UI：toast / popover / modal
    ========================================================================== */
+function openLegalDoc(title, content) {
+  const old = document.getElementById('legalDocMask');
+  if (old) old.remove();
+  const mask = document.createElement('div');
+  mask.id = 'legalDocMask'; mask.className = 'legal-doc-mask';
+  const panel = document.createElement('div');
+  panel.className = 'legal-doc-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true');
+  const head = document.createElement('div'); head.className = 'legal-doc-head';
+  const heading = document.createElement('div'); heading.className = 'legal-doc-title'; heading.textContent = title;
+  const close = document.createElement('button'); close.type = 'button'; close.className = 'btn btn-soft btn-sm legal-doc-close'; close.textContent = '关闭';
+  head.append(heading, close);
+  const body = document.createElement('div'); body.className = 'legal-doc-body'; body.textContent = content;
+  panel.append(head, body); mask.appendChild(panel); document.body.appendChild(mask);
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); destroy(); } };
+  const destroy = () => { mask.remove(); document.removeEventListener('keydown', onKey, true); };
+  close.addEventListener('click', destroy);
+  mask.addEventListener('click', (e) => { if (e.target === mask) destroy(); });
+  document.addEventListener('keydown', onKey, true);
+  setTimeout(() => close.focus(), 30);
+}
+
 function toast(message, iconName = 'check') {
   const root = $('#toastRoot');
   if (!root) return;
@@ -2999,7 +3020,18 @@ function bindEvents() {
       case 'open-output-dir': { if (api) { const err = await api.openOutputDir(); if (err) toast('无法打开输出目录', 'info'); } break; }
       case 'open-data-dir': { if (api && api.openDataDir) { const err = await api.openDataDir(); if (err) toast('无法打开用户数据目录', 'info'); } break; }
       case 'open-models-dir': { if (api) { const err = await api.openModelsDir(); if (err) toast('无法打开模型目录', 'info'); } break; }
-      case 'open-legal': { if (api && api.openLegal) { const err = await api.openLegal(actionEl.dataset.legal || ''); if (err) toast('无法打开法律文档：' + err, 'info'); } break; }
+      case 'open-legal': {
+        const legalName = actionEl.dataset.legal || '';
+        if (api && api.readLegal) {
+          const res = await api.readLegal(legalName);
+          if (res && res.ok) openLegalDoc(res.title || '法律文档', res.content || '');
+          else toast('无法打开法律文档：' + ((res && res.error) || '未知错误'), 'info');
+        } else if (api && api.openLegal) {
+          const err = await api.openLegal(legalName);
+          if (err) toast('无法打开法律文档：' + err, 'info');
+        }
+        break;
+      }
       default: break;
     }
   });

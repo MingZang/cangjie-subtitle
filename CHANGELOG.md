@@ -8,3 +8,5 @@
 - **模型说明**：新增《模型下载与放置说明.txt》与 `下载模型.cmd`；自动下载前 5 个模型，Qwen3-8B-Heretic 审校模型可选手动放置。
 - **验证**：内置 Python 与 ctranslate2、faster-whisper、llama.cpp、numpy、av、onnxruntime、jieba 导入通过；独立版主窗口启动正常；压缩包 CRC 校验通过。
 - **文档**：更新 README、models/README.md、runtime/README.md 与使用说明。
+- **法律文档**：用户协议、隐私政策、免责声明改为软件内弹窗阅读，不再依赖系统 `.txt` 文件关联。
+

@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('cangjie', {
   openModelsDir: () => ipcRenderer.invoke('shell:openModels'),
   openDataDir: () => ipcRenderer.invoke('shell:openData'),
   openLegal: (name) => ipcRenderer.invoke('legal:open', name),
+  readLegal: (name) => ipcRenderer.invoke('legal:read', name),
   showItemInFolder: (p) => ipcRenderer.invoke('shell:showItemInFolder', p),
   pipeline: {
     run: (payload) => ipcRenderer.invoke('pipeline:run', payload),
