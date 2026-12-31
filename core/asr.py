@@ -7,6 +7,9 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Callable, Optional
@@ -674,12 +677,56 @@ def _recover_missed_speech_with_large_v3(segments: list[dict], audio: np.ndarray
     return segments
 
 
+def _run_isolated_large_v3_verify(wav_path: str, work_dir: str | Path, segments: list[dict], profile: dict,
+                                  speech_intervals: list[tuple[float, float]], total_dur: float) -> bool:
+    """在全新 Python 进程中单独加载 large-v3 做复听。
+
+    避免 CTranslate2/cuDNN 在同一进程卸载主模型后重新加载不同模型时触发
+    0xC0000409 原生崩溃；子进程成功写出 result.json 后直接退出，由系统回收 CUDA 上下文。
+    子进程失败时返回 False，主识别结果保持不变。
+    """
+    job_dir = Path(work_dir) / "asr_verify_subprocess"
+    if job_dir.exists():
+        shutil.rmtree(job_dir, ignore_errors=True)
+    job_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        (job_dir / "segments.json").write_text(json.dumps(segments, ensure_ascii=False), encoding="utf-8")
+        (job_dir / "profile.json").write_text(json.dumps(profile or {}, ensure_ascii=False), encoding="utf-8")
+        job = {"wav_path": str(wav_path), "segments": "segments.json", "profile": "profile.json",
+               "output": "result.json", "total_dur": float(total_dur),
+               "speech_intervals": [list(x) for x in (speech_intervals or [])]}
+        (job_dir / "job.json").write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
+        script = Path(__file__).resolve().with_name("asr_verifier.py")
+        env = os.environ.copy()
+        env.setdefault("PYTHONUTF8", "1")
+        env.setdefault("PYTHONIOENCODING", "utf-8")
+        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        proc = subprocess.run([sys.executable, "-u", str(script), str(job_dir)], cwd=str(Path(__file__).resolve().parents[1]),
+                              env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=creationflags)
+        out_path = job_dir / "result.json"
+        if out_path.exists():
+            data = json.loads(out_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("segments"), list):
+                segments[:] = data["segments"]
+                if proc.returncode != 0:
+                    print(f"[asr] 复听子进程退出代码 {proc.returncode}，但结果已完整落盘，已采用复听结果", file=sys.stderr, flush=True)
+                return True
+        err_tail = (proc.stderr or "").strip()[-1200:]
+        print(f"[asr] 大模型复听子进程失败（代码 {proc.returncode}），已保留主识别结果。{err_tail}", file=sys.stderr, flush=True)
+        return False
+    finally:
+        shutil.rmtree(job_dir, ignore_errors=True)
+
+
 def transcribe_to_checkpoints(wav_path: str, work_dir: str | Path, model_id: str, preset: dict,
                               progress_cb: Optional[Callable[[float, dict], None]] = None,
                               cancel_check: Optional[Callable[[], bool]] = None,
                               parallel_workers: int = 1) -> list[dict]:
     """识别整个音频，每块结果落盘到 work_dir/asr/chunk_XXX.json；已存在的块直接复用。
     progress_cb(fraction_0_1, detail_dict)"""
+    # 稳定优先：不要在同一个 CUDA 设备上并行加载多份 Whisper/CTranslate2 模型。
+    # 部分 NVIDIA 新架构 + cuDNN9/cuBLAS12 组合下，4 路独立模型会触发 0xC0000409 原生退出。
+    parallel_workers = 1
     setup_runtime_dlls()
     if model_id not in ASR_MODELS:
         raise AsrError(f"未知的识别模型：{model_id}")
@@ -935,39 +982,52 @@ def transcribe_to_checkpoints(wav_path: str, work_dir: str | Path, model_id: str
             missed = _uncovered_speech_regions(all_segments, speech_intervals) if speech_intervals else []
         if need_rec or need_primary or missed:
             verifier_id = "faster-whisper-large-v3"
-            vmodel = None; owns_vmodel = False
-            try:
-                from faster_whisper import WhisperModel
-                if model_id == verifier_id and model is not None:
-                    vmodel = model
-                else:
+            n_rec = sum(1 for s in all_segments if s.get("recovered") and not s.get("verified"))
+            n_sus = sum(1 for s in all_segments if _segment_needs_repair(s, profile))
+            if model_id == verifier_id:
+                # 主模型本来就是 large-v3：同进程复用或加载同一个模型，不存在跨模型切换。
+                vmodel = None; owns_vmodel = False
+                try:
+                    from faster_whisper import WhisperModel
                     if model is not None:
-                        try: del model
+                        vmodel = model
+                    else:
+                        vmodel = WhisperModel(str(MODELS_DIR / ASR_MODELS[verifier_id]["dir"]), device="cuda",
+                                              compute_type="float16", cpu_threads=4, num_workers=1)
+                        owns_vmodel = True
+                    report(max(0.0, (n_chunks - 0.03) / max(1, n_chunks)),
+                           f"大模型复听：异常主段 {n_sus} · 补识别 {n_rec} · 漏句区段 {len(missed)}（核对同音字与上下文）")
+                    if n_sus:
+                        _verify_suspicious_primary_with_large_v3(all_segments, audio, total_dur, vmodel, speech_intervals, profile)
+                    if profile.get("verify_recovered", True):
+                        _verify_recovered_with_large_v3(all_segments, audio, total_dur, vmodel, {"word_timestamps": True})
+                    if profile.get("recover_missed", True) and speech_intervals:
+                        _recover_missed_speech_with_large_v3(all_segments, audio, total_dur, vmodel, speech_intervals)
+                except CancelledError:
+                    raise
+                except Exception:
+                    pass
+                finally:
+                    if owns_vmodel and vmodel is not None:
+                        try: del vmodel
                         except Exception: pass
-                        model = None
                         gc.collect()
-                    vmodel = WhisperModel(str(MODELS_DIR / ASR_MODELS[verifier_id]["dir"]), device="cuda",
-                                          compute_type="float16", cpu_threads=4, num_workers=1)
-                    owns_vmodel = True
-                n_rec = sum(1 for s in all_segments if s.get("recovered") and not s.get("verified"))
-                n_sus = sum(1 for s in all_segments if _segment_needs_repair(s, profile))
-                report(max(0.0, (n_chunks - 0.03) / max(1, n_chunks)),
-                       f"大模型复听：异常主段 {n_sus} · 补识别 {n_rec} · 漏句区段 {len(missed)}（核对同音字与上下文）")
-                if n_sus:
-                    _verify_suspicious_primary_with_large_v3(all_segments, audio, total_dur, vmodel, speech_intervals, profile)
-                if profile.get("verify_recovered", True):
-                    _verify_recovered_with_large_v3(all_segments, audio, total_dur, vmodel, {"word_timestamps": True})
-                if profile.get("recover_missed", True) and speech_intervals:
-                    _recover_missed_speech_with_large_v3(all_segments, audio, total_dur, vmodel, speech_intervals)
-            except CancelledError:
-                raise
-            except Exception:
-                pass
-            finally:
-                if owns_vmodel and vmodel is not None:
-                    try: del vmodel
+            else:
+                # 主模型为 turbo/kotoba：先释放主模型，再把 large-v3 复听放到独立进程执行；
+                # 原生库上下文不会在同一进程中反复创建/析构，失败也不影响已落盘的主识别结果。
+                if model is not None:
+                    try: del model
                     except Exception: pass
+                    model = None
                     gc.collect()
+                report(max(0.0, (n_chunks - 0.03) / max(1, n_chunks)),
+                       f"大模型复听（独立进程）：异常主段 {n_sus} · 补识别 {n_rec} · 漏句区段 {len(missed)}（核对同音字与上下文）")
+                try:
+                    _run_isolated_large_v3_verify(wav_path, work_dir, all_segments, profile, speech_intervals, total_dur)
+                except CancelledError:
+                    raise
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[asr] 隔离复听不可用，已保留主识别结果：{exc}", file=sys.stderr, flush=True)
             # 把复听后的最终片段回写到各块缓存，便于断点复用
             try:
                 by_chunk: dict[int, list[dict]] = {}

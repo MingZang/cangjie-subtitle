@@ -224,15 +224,12 @@ def run_pipeline(job: dict, emit: Optional[Callable[[dict], None]] = None) -> di
             parallel_requested = 2
     parallel_on = parallel_requested > 1
     parallel_workers = parallel_requested
+    # 识别阶段固定单实例串行：多份 Whisper/CTranslate2 在部分 NVIDIA 新架构 + cuDNN9/cuBLAS12
+    # 组合上可能触发 0xC0000409 原生崩溃；翻译/审校等其他阶段仍可按预设并行。
     asr_workers = 1
     if parallel_on:
-        asr_workers, asr_check = resources.choose_parallel_workers(
-            "asr", MODELS_DIR / ASR_MODELS[asr_model_id]["dir"], parallel_workers, base_loaded=0)
-        parallel_checks["asr"] = asr_check
-        if asr_workers < parallel_workers:
-            emit_progress("asr", 0.0, f"ASR 并行检查：{asr_check.get('reason', '资源不足')}；采用当前可执行的最高并行×{asr_workers}")
-        else:
-            emit_progress("asr", 0.0, f"ASR 并行检查通过：以并行×{asr_workers} 识别静音分块")
+        parallel_checks["asr"] = {"workers": 1, "requested": parallel_requested, "reason": "ASR 稳定模式：单实例串行识别，避免多 CUDA 上下文原生崩溃"}
+        emit_progress("asr", 0.0, "ASR 稳定模式：以串行×1 识别分块（避免多模型并发原生崩溃）")
 
     def asr_progress(frac: float, detail: dict):
         emit_progress("asr", frac, detail.get("detail") or "日语语音识别")
